@@ -208,7 +208,8 @@ async def serverinfo(ctx: discord.ApplicationContext):
 @option("start_time", str, description="Start time in IST HH:MM 24hr format (e.g. 20:00)")
 @option("end_time", str, description="End time in IST HH:MM 24hr format (e.g. 22:00)")
 @option("link", str, description="Game or session link (e.g. https://...)")
-async def createevent(ctx: discord.ApplicationContext, name: str, description: str, date: str, start_time: str, end_time: str, link: str):
+@option("banner", str, description="Banner image URL for the event (optional)", required=False)
+async def createevent(ctx: discord.ApplicationContext, name: str, description: str, date: str, start_time: str, end_time: str, link: str, banner: str = None):
     try:
         ist_start = datetime.strptime(f"{date} {start_time}", "%Y-%m-%d %H:%M")
         ist_end = datetime.strptime(f"{date} {end_time}", "%Y-%m-%d %H:%M")
@@ -238,6 +239,7 @@ async def createevent(ctx: discord.ApplicationContext, name: str, description: s
         f"{description}\n"
         f"Date: {date} | {start_time} — {end_time} IST\n"
         f"Link: {link}"
+        + (f"\nBanner: {banner}" if banner else "")
     )
 
 
