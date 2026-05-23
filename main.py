@@ -207,8 +207,9 @@ async def serverinfo(ctx: discord.ApplicationContext):
 @option("date", str, description="Date in YYYY-MM-DD format (e.g. 2025-02-04)")
 @option("start_time", str, description="Start time in IST HH:MM 24hr format (e.g. 20:00)")
 @option("end_time", str, description="End time in IST HH:MM 24hr format (e.g. 22:00)")
-@option("link", str, description="Game or session link (e.g. https://...)")
-async def createevent(ctx: discord.ApplicationContext, name: str, description: str, date: str, start_time: str, end_time: str, link: str):
+@option("banner_link", str, description="Flight image URL (e.g. https://...)", required=False)
+@option("game_link", str, description="Game or session URL (e.g. https://...)", required=False)
+async def createevent(ctx: discord.ApplicationContext, name: str, description: str, date: str, start_time: str, end_time: str, banner_link: str = None, game_link: str = None):
     try:
         ist_start = datetime.strptime(f"{date} {start_time}", "%Y-%m-%d %H:%M")
         ist_end = datetime.strptime(f"{date} {end_time}", "%Y-%m-%d %H:%M")
@@ -229,16 +230,22 @@ async def createevent(ctx: discord.ApplicationContext, name: str, description: s
         description=description,
         start_time=utc_start,
         end_time=utc_end,
-        location=link,
+        location=game_link,
         privacy_level=discord.ScheduledEventPrivacyLevel.guild_only
     )
 
-    await ctx.followup.send(
+    msg = (
         f"📅 Event created: **{name}**\n"
         f"{description}\n"
-        f"Date: {date} | {start_time} — {end_time} IST\n"
-        f"Link: {link}"
+        f"Date: {date} | {start_time} — {end_time} IST"
     )
+    if banner_link:
+        msg += f"\n🖼️ Banner: {banner_link}"
+    if game_link:
+        msg += f"\n🎮 Link: {game_link}"
+
+    await ctx.followup.send(msg)
+
 
 
 # -----------------------------
