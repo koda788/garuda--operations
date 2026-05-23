@@ -208,7 +208,8 @@ async def serverinfo(ctx: discord.ApplicationContext):
 @option("start_time", str, description="Start time in IST HH:MM 24hr format (e.g. 20:00)")
 @option("end_time", str, description="End time in IST HH:MM 24hr format (e.g. 22:00)")
 @option("link", str, description="Game or session link (e.g. https://...)")
-async def createevent(ctx: discord.ApplicationContext, name: str, description: str, date: str, start_time: str, end_time: str, link: str):
+@option("banner", discord.Attachment, description="Banner image for the event", required=False)
+async def createevent(ctx: discord.ApplicationContext, name: str, description: str, date: str, start_time: str, end_time: str, link: str, banner: discord.Attachment = None):
     try:
         ist_start = datetime.strptime(f"{date} {start_time}", "%Y-%m-%d %H:%M")
         ist_end = datetime.strptime(f"{date} {end_time}", "%Y-%m-%d %H:%M")
@@ -224,20 +225,26 @@ async def createevent(ctx: discord.ApplicationContext, name: str, description: s
 
     await ctx.defer()
 
+    banner_bytes = await banner.read() if banner else None
+
     await ctx.guild.create_scheduled_event(
         name=name,
         description=description,
         start_time=utc_start,
         end_time=utc_end,
         location=link,
-        privacy_level=discord.ScheduledEventPrivacyLevel.guild_only
+        privacy_level=discord.ScheduledEventPrivacyLevel.guild_only,
+        image=banner_bytes
     )
+
+    banner_line = "🖼️ Banner: [image attached]\n" if banner else ""
 
     await ctx.followup.send(
         f"📅 Event created: **{name}**\n"
         f"{description}\n"
         f"Date: {date} | {start_time} — {end_time} IST\n"
-        f"Link: {link}"
+        f"Link: {link}\n"
+        f"{banner_line}"
     )
 
 
