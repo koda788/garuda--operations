@@ -207,8 +207,9 @@ async def serverinfo(ctx: discord.ApplicationContext):
 @option("date", str, description="Date in YYYY-MM-DD format (e.g. 2025-02-04)")
 @option("start_time", str, description="Start time in IST HH:MM 24hr format (e.g. 20:00)")
 @option("end_time", str, description="End time in IST HH:MM 24hr format (e.g. 22:00)")
-@option("link", str, description="Game or session link (e.g. https://...)")
-async def createevent(ctx: discord.ApplicationContext, name: str, description: str, date: str, start_time: str, end_time: str, link: str):
+@option("banner_link", str, description="Banner image URL (e.g. Discord image link)", required=False)
+@option("game_link", str, description="Game or session link (e.g. https://...)", required=False)
+async def createevent(ctx: discord.ApplicationContext, name: str, description: str, date: str, start_time: str, end_time: str, banner_link: str = None, game_link: str = None):
     try:
         ist_start = datetime.strptime(f"{date} {start_time}", "%Y-%m-%d %H:%M")
         ist_end = datetime.strptime(f"{date} {end_time}", "%Y-%m-%d %H:%M")
@@ -222,6 +223,9 @@ async def createevent(ctx: discord.ApplicationContext, name: str, description: s
     utc_start = ist_start - timedelta(hours=5, minutes=30)
     utc_end = ist_end - timedelta(hours=5, minutes=30)
 
+    unix_start = int(utc_start.timestamp())
+    unix_end = int(utc_end.timestamp())
+
     await ctx.defer()
 
     await ctx.guild.create_scheduled_event(
@@ -229,16 +233,25 @@ async def createevent(ctx: discord.ApplicationContext, name: str, description: s
         description=description,
         start_time=utc_start,
         end_time=utc_end,
-        location=link,
+        location=game_link or "TBD",
         privacy_level=discord.ScheduledEventPrivacyLevel.guild_only
     )
 
-    await ctx.followup.send(
-        f"📅 Event created: **{name}**\n"
-        f"{description}\n"
-        f"Date: {date} | {start_time} — {end_time} IST\n"
-        f"Link: {link}"
-    )
+    lines = [
+        f"📅 **{name}**",
+        f"{description}",
+        "",
+        f"📆 Date: <t:{unix_start}:F>",
+        f"⏰ Start: <t:{unix_start}:t>",
+        f"⏰ End: <t:{unix_end}:t>",
+    ]
+
+    if banner_link:
+        lines.append(f"\n🖼️ Banner: {banner_link}")
+    if game_link:
+        lines.append(f"🎮 Session: {game_link}")
+
+    await ctx.followup.send("\n".join(lines))
 
 
 # -----------------------------
